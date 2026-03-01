@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREP for InDesign — A Professional Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf9f7;
+    --accent: #c45d3e;
+    --accent-light: #f4e8e3;
+    --accent-dark: #9e3a1f;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --code-comment: #6c7086;
+    --code-string: #a6e3a1;
+    --code-keyword: #cba6f7;
+    --code-special: #f9e2af;
+    --code-number: #fab387;
+    --code-bracket: #89b4fa;
+    --border: #e0ddd8;
+    --muted: #7a7572;
+    --section-bg: #f2f0ec;
+    --success: #4a9e6d;
+    --warning: #d4913a;
+    --hebrew-bg: #eef2f7;
+    --hebrew-accent: #3a6b9e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(196,93,62,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(137,180,250,0.1) 0%, transparent 50%);
+  }
+
+  .hero-content {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(196,93,62,0.4);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    font-size: 1.15rem;
+    color: #a6adc8;
+    max-width: 600px;
+    line-height: 1.65;
+  }
+
+  .hero-pattern {
+    position: absolute;
+    right: -40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: rgba(205,214,244,0.06);
+    white-space: pre;
+    line-height: 1.8;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ===== NAV ===== */
+  .toc {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  }
+
+  .toc-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .toc a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .toc a:hover {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+  }
+
+  /* ===== MAIN ===== */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 36px 0 14px;
+    color: var(--ink);
+  }
+
+  h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 24px 0 10px;
+    color: var(--accent-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+  }
+
+  p { margin-bottom: 14px; }
+
+  .lead {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .code-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .code-dots span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #ed6a5e; }
+  .code-dots span:nth-child(2) { background: #f4bf4f; }
+  .code-dots span:nth-child(3) { background: #61c554; }
+
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--code-comment);
+    letter-spacing: 0.5px;
+  }
+
+  .code-body {
+    padding: 20px 24px;
+    overflow-x: auto;
+  }
+
+  .code-body pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--code-fg);
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .cm { color: var(--code-comment); font-style: italic; }
+  .s  { color: var(--code-string); }
+  .k  { color: var(--code-keyword); }
+  .sp { color: var(--code-special); }
+  .n  { color: var(--code-number); }
+  .b  { color: var(--code-bracket); }
+  .r  { color: var(--accent); }
+
+  /* Inline code */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: rgba(196,93,62,0.08);
+    color: var(--accent-dark);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* ===== TABLES ===== */
+  .table-wrap {
+    margin: 20px 0;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  thead {
+    background: var(--section-bg);
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 14px 18px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td code {
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+
+  .col-pattern { font-family: 'JetBrains Mono', monospace; color: var(--accent-dark); font-weight: 500; }
+
+  /* ===== CALLOUT BOXES ===== */
+  .callout {
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 0.95rem;
+  }
+
+  .callout-tip {
+    background: #eef7f1;
+    border-left: 4px solid var(--success);
+  }
+
+  .callout-warn {
+    background: #fef6eb;
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout-info {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout-hebrew {
+    background: var(--hebrew-bg);
+    border-left: 4px solid var(--hebrew-accent);
+  }
+
+  .callout-label {
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .callout-tip .callout-label { color: var(--success); }
+  .callout-warn .callout-label { color: var(--warning); }
+  .callout-info .callout-label { color: var(--accent); }
+  .callout-hebrew .callout-label { color: var(--hebrew-accent); }
+
+  /* ===== HEBREW EXAMPLES ===== */
+  .hebrew-example {
+    font-size: 1.3rem;
+    direction: rtl;
+    text-align: right;
+    font-family: 'Segoe UI', 'Arial Hebrew', 'Noto Sans Hebrew', sans-serif;
+    background: var(--hebrew-bg);
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 10px 0;
+    line-height: 1.8;
+  }
+
+  .hebrew-example .highlight {
+    background: rgba(58,107,158,0.15);
+    padding: 2px 4px;
+    border-radius: 3px;
+    color: var(--hebrew-accent);
+    font-weight: 600;
+  }
+
+  /* ===== GRID CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    transition: all 0.25s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px rgba(196,93,62,0.1);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+  }
+
+  .card h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  .card p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .card code {
+    font-size: 0.8em;
+  }
+
+  /* ===== SEPARATOR ===== */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    color: var(--border);
+  }
+  .sep::before, .sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .sep span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 50px 40px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 700px) {
+    .hero { padding: 50px 20px 40px; }
+    .main { padding: 0 20px; }
+    .toc { padding: 12px 20px; }
+    .code-body { padding: 16px; }
+    .code-body pre { font-size: 12px; }
+    .hero-pattern { display: none; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .hero-content {
+    animation: fadeUp 0.6s ease both;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== HERO ============== -->
+<header class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Adobe InDesign Reference</div>
+    <h1>Mastering <span>GREP</span><br>in InDesign</h1>
+    <p>A professional guide to regular expressions for typographers, designers, and prepress operators — including full Hebrew text support.</p>
+  </div>
+  <div class="hero-pattern">
+\d+\s\w+
+(?<=\b)\p{L}+
+[\x{0590}-\x{05FF}]+
+(?:^|\s)\K\S+
+\b\d{1,3}(,\d{3})*\b
+(?&lt;=\().*?(?=\))
+~b|~m|\r
+\x{05B0}-\x{05BD}
+(?i)grep|find
+  </div>
+</header>
+
+<!-- ============== TOC ============== -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#basics">Basics</a>
+    <a href="#metacharacters">Metacharacters</a>
+    <a href="#quantifiers">Quantifiers</a>
+    <a href="#classes">Character Classes</a>
+    <a href="#groups">Groups</a>
+    <a href="#lookaround">Lookaround</a>
+    <a href="#posix">POSIX & Unicode</a>
+    <a href="#hebrew">Hebrew</a>
+    <a href="#indesign">InDesign Codes</a>
+    <a href="#styles">GREP Styles</a>
+    <a href="#recipes">Recipes</a>
+  </div>
+</nav>
+
+<!-- ============== MAIN CONTENT ============== -->
+<main class="main">
+
+<!-- ===== SECTION 1: BASICS ===== -->
+<section class="section" id="basics">
+  <span class="section-number">Chapter 01</span>
+  <h2>What is GREP?</h2>
+  <p class="lead">GREP (Global Regular Expression Print) is a powerful pattern-matching language built into InDesign's Find/Change dialog. It lets you search for <em>patterns</em> rather than literal text — making complex find-and-replace tasks effortless.</p>
+
+  <h3>Where to Find GREP in InDesign</h3>
+  <p>Open Find/Change via <code>Edit → Find/Change</code> (or <code>Ctrl+F</code> / <code>Cmd+F</code>), then click the <strong>GREP</strong> tab. This gives you access to the full GREP engine for both searching and replacing text.</p>
+
+  <div class="callout callout-tip">
+    <div class="callout-label">Pro Tip</div>
+    GREP is also available in <strong>Paragraph Styles → GREP Style</strong>, allowing you to apply character styles automatically based on pattern matches — without ever running a manual find/change.
+  </div>
+
+  <h3>Literal vs. Pattern Matching</h3>
+  <p>In a regular text search, typing <code>cat</code> finds only the exact string "cat". In GREP, you can write a <em>pattern</em> that matches many variations at once:</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Basic Example</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find any 4-letter word starting with "c" and ending with "t"</span>
+<span class="k">Find:</span>    <span class="s">\bc\w\wt\b</span>
+
+<span class="cm">// Matches: "cart", "coat", "cost", "chat", "cult"...</span>
+<span class="cm">// Does NOT match: "cat" (3 letters), "court" (5 letters)</span></pre></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: METACHARACTERS ===== -->
+<section class="section" id="metacharacters">
+  <span class="section-number">Chapter 02</span>
+  <h2>Metacharacters</h2>
+  <p class="lead">Metacharacters are special symbols that have meaning beyond their literal value. They are the building blocks of every GREP expression.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Symbol</th><th>Name</th><th>Description</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">.</td><td>Dot (Wildcard)</td><td>Matches any single character except line breaks</td><td><code>c.t</code> → cat, cot, cut</td></tr>
+        <tr><td class="col-pattern">^</td><td>Caret</td><td>Matches start of a paragraph</td><td><code>^The</code> → "The" at paragraph start</td></tr>
+        <tr><td class="col-pattern">$</td><td>Dollar</td><td>Matches end of a paragraph</td><td><code>\.$</code> → period at paragraph end</td></tr>
+        <tr><td class="col-pattern">\</td><td>Escape</td><td>Treats the next character as literal</td><td><code>\.</code> → literal dot, <code>\$</code> → literal $</td></tr>
+        <tr><td class="col-pattern">|</td><td>Alternation (OR)</td><td>Matches either expression</td><td><code>cat|dog</code> → "cat" or "dog"</td></tr>
+        <tr><td class="col-pattern">\t</td><td>Tab</td><td>Matches a tab character</td><td><code>^\t</code> → tab at paragraph start</td></tr>
+        <tr><td class="col-pattern">\n</td><td>Forced Line Break</td><td>Matches a soft return (Shift+Enter)</td><td><code>\n</code> → forced line break</td></tr>
+        <tr><td class="col-pattern">\r</td><td>Paragraph Break</td><td>Matches end-of-paragraph character</td><td><code>\r</code> → paragraph return</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-label">Important</div>
+    In InDesign GREP, <code>\r</code> represents a <strong>paragraph break</strong> (the return character at the end of each paragraph), while <code>\n</code> represents a <strong>forced line break</strong> (Shift+Enter). This is different from many other regex engines.
+  </div>
+
+  <h3>Shorthand Character Classes</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Pattern</th><th>Matches</th><th>Negation</th><th>Negation Matches</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">\d</td><td>Any digit (0–9)</td><td class="col-pattern">\D</td><td>Any non-digit</td></tr>
+        <tr><td class="col-pattern">\w</td><td>Any word character (letters, digits, underscore)</td><td class="col-pattern">\W</td><td>Any non-word character</td></tr>
+        <tr><td class="col-pattern">\s</td><td>Any whitespace (space, tab, break)</td><td class="col-pattern">\S</td><td>Any non-whitespace</td></tr>
+        <tr><td class="col-pattern">\b</td><td>Word boundary</td><td class="col-pattern">\B</td><td>Non-word boundary</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Shorthand Examples</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find all standalone numbers</span>
+<span class="k">Find:</span>    <span class="s">\b\d+\b</span>
+<span class="cm">// Matches: "42", "2024", "7" (not digits inside words like "h2o")</span>
+
+<span class="cm">// Find words of exactly 5 letters</span>
+<span class="k">Find:</span>    <span class="s">\b\w{5}\b</span>
+<span class="cm">// Matches: "hello", "world", "InDes"...</span>
+
+<span class="cm">// Find double spaces</span>
+<span class="k">Find:</span>    <span class="s">\s{2,}</span>
+<span class="k">Replace:</span> <span class="r"> </span>  <span class="cm">// (single space)</span></pre></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: QUANTIFIERS ===== -->
+<section class="section" id="quantifiers">
+  <span class="section-number">Chapter 03</span>
+  <h2>Quantifiers</h2>
+  <p class="lead">Quantifiers control how many times a pattern element must appear. Understanding greedy vs. lazy matching is essential for precise results.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Quantifier</th><th>Meaning</th><th>Greedy?</th><th>Lazy Version</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">*</td><td>Zero or more</td><td>Yes</td><td class="col-pattern">*?</td></tr>
+        <tr><td class="col-pattern">+</td><td>One or more</td><td>Yes</td><td class="col-pattern">+?</td></tr>
+        <tr><td class="col-pattern">?</td><td>Zero or one (optional)</td><td>Yes</td><td class="col-pattern">??</td></tr>
+        <tr><td class="col-pattern">{n}</td><td>Exactly n times</td><td>—</td><td>—</td></tr>
+        <tr><td class="col-pattern">{n,}</td><td>n or more times</td><td>Yes</td><td class="col-pattern">{n,}?</td></tr>
+        <tr><td class="col-pattern">{n,m}</td><td>Between n and m times</td><td>Yes</td><td class="col-pattern">{n,m}?</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Greedy vs. Lazy</h3>
+  <p>A <strong>greedy</strong> quantifier matches as much text as possible. A <strong>lazy</strong> quantifier (with <code>?</code> appended) matches as little as possible. This distinction is crucial when working with delimiters like quotes or parentheses.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Greedy vs. Lazy</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Text: He said "hello" and "goodbye"</span>
+
+<span class="cm">// GREEDY — matches TOO MUCH:</span>
+<span class="k">Find:</span>    <span class="s">".+"</span>
+<span class="cm">// Result: "hello" and "goodbye"  ← entire span!</span>
+
+<span class="cm">// LAZY — matches correctly:</span>
+<span class="k">Find:</span>    <span class="s">".+?"</span>
+<span class="cm">// Result: "hello"  and  "goodbye"  ← two separate matches</span></pre></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: CHARACTER CLASSES ===== -->
+<section class="section" id="classes">
+  <span class="section-number">Chapter 04</span>
+  <h2>Character Classes</h2>
+  <p class="lead">Square brackets define a set of characters to match. Anything inside <code>[ ]</code> matches a single character from that set.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Pattern</th><th>Description</th><th>Example Match</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">[abc]</td><td>Any one of a, b, or c</td><td>"a", "b", or "c"</td></tr>
+        <tr><td class="col-pattern">[^abc]</td><td>Any character EXCEPT a, b, c</td><td>"d", "X", "5"...</td></tr>
+        <tr><td class="col-pattern">[a-z]</td><td>Any lowercase letter</td><td>"m", "z"</td></tr>
+        <tr><td class="col-pattern">[A-Z]</td><td>Any uppercase letter</td><td>"A", "Q"</td></tr>
+        <tr><td class="col-pattern">[0-9]</td><td>Any digit (same as <code>\d</code>)</td><td>"3", "7"</td></tr>
+        <tr><td class="col-pattern">[a-zA-Z]</td><td>Any letter (upper or lower)</td><td>"a", "Z"</td></tr>
+        <tr><td class="col-pattern">[a-zA-Z0-9]</td><td>Any alphanumeric character</td><td>"B", "4"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Character Classes in Action</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find US phone numbers: (555) 123-4567</span>
+<span class="k">Find:</span>    <span class="s">\(\d{3}\)\s?\d{3}[-.]?\d{4}</span>
+
+<span class="cm">// Find hex color codes: #FF00AA</span>
+<span class="k">Find:</span>    <span class="s">#[0-9a-fA-F]{6}</span>
+
+<span class="cm">// Find any vowel</span>
+<span class="k">Find:</span>    <span class="s">[aeiouAEIOU]</span></pre></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: GROUPS & BACKREFERENCES ===== -->
+<section class="section" id="groups">
+  <span class="section-number">Chapter 05</span>
+  <h2>Groups & Backreferences</h2>
+  <p class="lead">Parentheses create <em>capturing groups</em> that can be referenced in the Replace field. This is one of GREP's most powerful features for text transformation.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Syntax</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">(pattern)</td><td>Capturing Group</td><td>Captures the match for use in Replace as <code>$1</code>, <code>$2</code>, etc.</td></tr>
+        <tr><td class="col-pattern">(?:pattern)</td><td>Non-Capturing Group</td><td>Groups without capturing — useful for alternation</td></tr>
+        <tr><td class="col-pattern">$1, $2...</td><td>Backreference</td><td>References captured groups in the Replace field</td></tr>
+        <tr><td class="col-pattern">$0</td><td>Entire Match</td><td>References the whole matched string</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Swap First and Last Name</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Convert "John Smith" → "Smith, John"</span>
+<span class="k">Find:</span>    <span class="s">(\w+)\s(\w+)</span>
+<span class="k">Replace:</span> <span class="r">$2, $1</span>
+
+<span class="cm">// Groups:  $1=John  $2=Smith</span>
+<span class="cm">// Result:  "Smith, John"</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Reformat Dates</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Convert "03/15/2026" → "15.03.2026"</span>
+<span class="k">Find:</span>    <span class="s">(\d{2})/(\d{2})/(\d{4})</span>
+<span class="k">Replace:</span> <span class="r">$2.$1.$3</span>
+
+<span class="cm">// Groups:  $1=03  $2=15  $3=2026</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Add Parentheses Around Numbers</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Wrap standalone numbers in parentheses</span>
+<span class="k">Find:</span>    <span class="s">\b(\d+)\b</span>
+<span class="k">Replace:</span> <span class="r">($1)</span>
+
+<span class="cm">// "Chapter 5" → "Chapter (5)"</span>
+<span class="cm">// "Page 42"  → "Page (42)"</span></pre></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 6: LOOKAROUND ===== -->
+<section class="section" id="lookaround">
+  <span class="section-number">Chapter 06</span>
+  <h2>Lookahead & Lookbehind</h2>
+  <p class="lead">Lookaround assertions let you match patterns based on what comes <em>before</em> or <em>after</em> — without including those characters in the match itself. They are "zero-width" anchors.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Syntax</th><th>Name</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">(?=pattern)</td><td>Positive Lookahead</td><td>Match only if <code>pattern</code> follows</td></tr>
+        <tr><td class="col-pattern">(?!pattern)</td><td>Negative Lookahead</td><td>Match only if <code>pattern</code> does NOT follow</td></tr>
+        <tr><td class="col-pattern">(?<=pattern)</td><td>Positive Lookbehind</td><td>Match only if <code>pattern</code> precedes</td></tr>
+        <tr><td class="col-pattern">(?<!pattern)</td><td>Negative Lookbehind</td><td>Match only if <code>pattern</code> does NOT precede</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Lookaround Examples</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find "USD" only when followed by a number</span>
+<span class="k">Find:</span>    <span class="s">USD(?=\s?\d)</span>
+<span class="cm">// Matches "USD" in "USD 50" but NOT in "USD policy"</span>
+
+<span class="cm">// Find a number only when preceded by a dollar sign</span>
+<span class="k">Find:</span>    <span class="s">(?<=\$)\d+</span>
+<span class="cm">// In "$500 and 300", matches "500" but not "300"</span>
+
+<span class="cm">// Find "apple" NOT preceded by "pine"</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;!pine)apple</span>
+<span class="cm">// Matches "apple" in "red apple" but NOT in "pineapple"</span>
+
+<span class="cm">// Insert thousands separator: 1234567 → 1,234,567</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=\d)(?=(\d{3})+\b)</span>
+<span class="k">Replace:</span> <span class="r">,</span></pre></div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-label">Key Insight</div>
+    Lookarounds don't consume characters. This means the "looked-at" text remains available for subsequent matches or for other parts of the expression. They are essential for inserting text <em>between</em> existing characters.
+  </div>
+</section>
+
+<!-- ===== SECTION 7: POSIX & UNICODE ===== -->
+<section class="section" id="posix">
+  <span class="section-number">Chapter 07</span>
+  <h2>POSIX Classes & Unicode Properties</h2>
+  <p class="lead">InDesign's GREP engine supports POSIX character classes and Unicode properties, making it possible to target specific scripts, categories, and character types.</p>
+
+  <h3>POSIX Character Classes</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Class</th><th>Matches</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">[[:alpha:]]</td><td>Any letter (all scripts)</td><td>Includes Hebrew, Arabic, Cyrillic, etc.</td></tr>
+        <tr><td class="col-pattern">[[:digit:]]</td><td>Any digit</td><td>Same as <code>\d</code></td></tr>
+        <tr><td class="col-pattern">[[:alnum:]]</td><td>Letters and digits</td><td>Combined alpha + digit</td></tr>
+        <tr><td class="col-pattern">[[:upper:]]</td><td>Uppercase letters</td><td>Latin scripts only (no case in Hebrew)</td></tr>
+        <tr><td class="col-pattern">[[:lower:]]</td><td>Lowercase letters</td><td>Latin scripts only</td></tr>
+        <tr><td class="col-pattern">[[:punct:]]</td><td>Punctuation</td><td>Includes . , ; : ! ? etc.</td></tr>
+        <tr><td class="col-pattern">[[:space:]]</td><td>Whitespace</td><td>Space, tab, line/paragraph breaks</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Unicode Properties</h3>
+  <p>InDesign supports the <code>\p{Property}</code> syntax for matching Unicode character properties:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Property</th><th>Matches</th><th>Use Case</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">\p{L}</td><td>Any Unicode letter</td><td>All alphabetic chars, all scripts</td></tr>
+        <tr><td class="col-pattern">\p{Lu}</td><td>Uppercase letter</td><td>Latin uppercase</td></tr>
+        <tr><td class="col-pattern">\p{Ll}</td><td>Lowercase letter</td><td>Latin lowercase</td></tr>
+        <tr><td class="col-pattern">\p{N}</td><td>Any number</td><td>Digits from all scripts</td></tr>
+        <tr><td class="col-pattern">\p{P}</td><td>Any punctuation</td><td>Broad punctuation matching</td></tr>
+        <tr><td class="col-pattern">\p{Z}</td><td>Any separator</td><td>Spaces, line separators</td></tr>
+        <tr><td class="col-pattern">\p{Hebrew}</td><td>Hebrew script characters</td><td>Hebrew letters + marks</td></tr>
+        <tr><td class="col-pattern">\p{Arabic}</td><td>Arabic script characters</td><td>Arabic letters + marks</td></tr>
+        <tr><td class="col-pattern">\P{L}</td><td>NOT a letter</td><td>Negation (capital P)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SECTION 8: HEBREW ===== -->
+<section class="section" id="hebrew">
+  <span class="section-number">Chapter 08</span>
+  <h2>Working with Hebrew Text</h2>
+  <p class="lead">Hebrew presents unique GREP challenges: right-to-left directionality, nikud (vowel points), cantillation marks, and special final-form letters. This chapter covers the essential patterns for Hebrew typesetting in InDesign.</p>
+
+  <div class="callout callout-hebrew">
+    <div class="callout-label">About Hebrew Unicode Ranges</div>
+    Hebrew characters occupy specific Unicode ranges. Knowing these ranges is essential for building precise GREP patterns for Hebrew text.
+  </div>
+
+  <h3>Hebrew Unicode Ranges</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Range</th><th>Description</th><th>Characters</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">\x{0590}-\x{05FF}</td><td>Hebrew Block</td><td>Letters, nikud, cantillation marks</td></tr>
+        <tr><td class="col-pattern">\x{05D0}-\x{05EA}</td><td>Hebrew Letters Only</td><td>א (Alef) through ת (Tav) — 27 letters</td></tr>
+        <tr><td class="col-pattern">\x{05B0}-\x{05BD}</td><td>Nikud (Vowel Points)</td><td>שְׁוָא, חִירִיק, צֵירֵי, סֶגוֹל, etc.</td></tr>
+        <tr><td class="col-pattern">\x{05BE}</td><td>Maqaf (Hebrew Hyphen)</td><td>מקף ־</td></tr>
+        <tr><td class="col-pattern">\x{05BF}</td><td>Rafe</td><td>רפה mark</td></tr>
+        <tr><td class="col-pattern">\x{05C0}</td><td>Paseq</td><td>פסק ׀</td></tr>
+        <tr><td class="col-pattern">\x{05C1}-\x{05C2}</td><td>Shin/Sin Dots</td><td>שׁ (shin dot) / שׂ (sin dot)</td></tr>
+        <tr><td class="col-pattern">\x{05C3}</td><td>Sof Pasuq</td><td>סוף פסוק ׃</td></tr>
+        <tr><td class="col-pattern">\x{05F0}-\x{05F4}</td><td>Yiddish & Punctuation</td><td>Double Vav, Vav-Yod, Double Yod, Geresh, Gershayim</td></tr>
+        <tr><td class="col-pattern">\x{FB1D}-\x{FB4F}</td><td>Hebrew Presentation Forms</td><td>Pre-composed letter+nikud combinations</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Essential Hebrew GREP Patterns</h3>
+
+  <h4>Find Any Hebrew Word</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Match Hebrew Words</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Match any Hebrew word (letters + optional nikud)</span>
+<span class="k">Find:</span>    <span class="s">[\x{05D0}-\x{05EA}\x{05B0}-\x{05BD}\x{05BF}-\x{05C2}]+</span>
+
+<span class="cm">// Simpler: using Unicode property</span>
+<span class="k">Find:</span>    <span class="s">\p{Hebrew}+</span>
+
+<span class="cm">// Hebrew word with word boundaries</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\s\r\x{05BE}]|^)\p{Hebrew}+(?=[\s\r\x{05BE}\p{P}]|$)</span></pre></div>
+  </div>
+
+  <div class="hebrew-example">
+    <span class="highlight">בְּרֵאשִׁית</span> בָּרָא <span class="highlight">אֱלֹהִים</span> אֵת <span class="highlight">הַשָּׁמַיִם</span> וְאֵת <span class="highlight">הָאָרֶץ</span>
+  </div>
+
+  <h4>Strip Nikud (Remove Vowel Points)</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Remove Nikud</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Remove all nikud (vowel points) from Hebrew text</span>
+<span class="k">Find:</span>    <span class="s">[\x{05B0}-\x{05BD}\x{05BF}\x{05C1}\x{05C2}]</span>
+<span class="k">Replace:</span> <span class="cm">(leave empty)</span>
+
+<span class="cm">// Before: בְּרֵאשִׁית בָּרָא אֱלֹהִים</span>
+<span class="cm">// After:  בראשית ברא אלהים</span></pre></div>
+  </div>
+
+  <h4>Remove Cantillation Marks (Taamei HaMikra)</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Remove Cantillation</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Remove cantillation marks (taamim) only, keep nikud</span>
+<span class="k">Find:</span>    <span class="s">[\x{0591}-\x{05AF}]</span>
+<span class="k">Replace:</span> <span class="cm">(leave empty)</span></pre></div>
+  </div>
+
+  <h4>Match Geresh and Gershayim</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Hebrew Abbreviation Marks</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find Hebrew abbreviations with gershayim (״)</span>
+<span class="cm">// Example: רמב״ם ,תשפ״ה</span>
+<span class="k">Find:</span>    <span class="s">[\x{05D0}-\x{05EA}]+\x{05F4}[\x{05D0}-\x{05EA}]+</span>
+
+<span class="cm">// Find single letter with geresh (׳)</span>
+<span class="cm">// Example: ג׳ for ג׳ירפה</span>
+<span class="k">Find:</span>    <span class="s">[\x{05D0}-\x{05EA}]\x{05F3}</span>
+
+<span class="cm">// Replace typewriter quotes with proper geresh/gershayim</span>
+<span class="cm">// Fix ' → ׳ when adjacent to Hebrew</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\x{05D0}-\x{05EA}])'</span>
+<span class="k">Replace:</span> <span class="r">\x{05F3}</span>
+
+<span class="cm">// Fix " → ״ when between Hebrew letters</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\x{05D0}-\x{05EA}])"(?=[\x{05D0}-\x{05EA}])</span>
+<span class="k">Replace:</span> <span class="r">\x{05F4}</span></pre></div>
+  </div>
+
+  <h4>Final Letters (Sofit)</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Hebrew Final Letters</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Match Hebrew final-form letters (ך ם ן ף ץ)</span>
+<span class="k">Find:</span>    <span class="s">[\x{05DA}\x{05DD}\x{05DF}\x{05E3}\x{05E5}]</span>
+
+<span class="cm">// Find a final letter NOT at end of word (likely an error)</span>
+<span class="k">Find:</span>    <span class="s">[\x{05DA}\x{05DD}\x{05DF}\x{05E3}\x{05E5}](?=[\x{05D0}-\x{05EA}])</span>
+<span class="cm">// This catches typos like "םילשורי" instead of "ירושלים"</span></pre></div>
+  </div>
+
+  <h4>Mixed Hebrew-English Text</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Mixed Bidi Text</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find English words within Hebrew text</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=\p{Hebrew}\s?)[A-Za-z]+(?=\s?\p{Hebrew})</span>
+
+<span class="cm">// Find Hebrew text surrounded by Latin characters</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[A-Za-z]\s?)\p{Hebrew}+(?=\s?[A-Za-z])</span>
+
+<span class="cm">// Apply character style to all English words in a Hebrew paragraph</span>
+<span class="cm">// (Use this in GREP Styles for automatic formatting)</span>
+<span class="k">Find:</span>    <span class="s">[A-Za-z][A-Za-z\s]*[A-Za-z]|[A-Za-z]</span></pre></div>
+  </div>
+
+  <h4>Hebrew Number Formatting</h4>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP — Hebrew Numerals & Dates</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Match Hebrew-style dates: כ״ב בטבת תשפ״ו</span>
+<span class="k">Find:</span>    <span class="s">[\x{05D0}-\x{05EA}\x{05F4}\x{05F3}]{1,4}\s+ב?[\x{05D0}-\x{05EA}]+\s+[\x{05D0}-\x{05EA}\x{05F4}]+</span>
+
+<span class="cm">// Ensure proper spacing around Maqaf (Hebrew hyphen ־)</span>
+<span class="k">Find:</span>    <span class="s">\s*\x{05BE}\s*</span>
+<span class="k">Replace:</span> <span class="r">\x{05BE}</span>
+<span class="cm">// Removes spaces around maqaf (Hebrew rule: no spaces)</span></pre></div>
+  </div>
+
+  <div class="callout callout-tip">
+    <div class="callout-label">Hebrew Typography Tip</div>
+    In proper Hebrew typesetting, the maqaf (־) should never have spaces on either side, unlike the English hyphen or en-dash. Use the pattern above to clean up improperly spaced maqaf characters throughout your document.
+  </div>
+</section>
+
+<!-- ===== SECTION 9: INDESIGN SPECIAL CODES ===== -->
+<section class="section" id="indesign">
+  <span class="section-number">Chapter 09</span>
+  <h2>InDesign-Specific GREP Codes</h2>
+  <p class="lead">InDesign adds its own special characters and wildcards to the standard GREP syntax. These represent typographic elements unique to InDesign.</p>
+
+  <h3>Special Characters in GREP Find</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Character</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">~b</td><td>Bullet character</td><td>InDesign bullet •</td></tr>
+        <tr><td class="col-pattern">~r</td><td>Right indent tab</td><td></td></tr>
+        <tr><td class="col-pattern">~i</td><td>Indent to here</td><td></td></tr>
+        <tr><td class="col-pattern">~m</td><td>Em dash —</td><td></td></tr>
+        <tr><td class="col-pattern">~=</td><td>En dash –</td><td></td></tr>
+        <tr><td class="col-pattern">~_</td><td>Em space</td><td></td></tr>
+        <tr><td class="col-pattern">~&lt;</td><td>En space</td><td></td></tr>
+        <tr><td class="col-pattern">~&gt;</td><td>Hair space</td><td></td></tr>
+        <tr><td class="col-pattern">~3</td><td>Third space</td><td></td></tr>
+        <tr><td class="col-pattern">~4</td><td>Quarter space</td><td></td></tr>
+        <tr><td class="col-pattern">~%</td><td>Thin space</td><td></td></tr>
+        <tr><td class="col-pattern">~f</td><td>Figure space</td><td>Width of a digit</td></tr>
+        <tr><td class="col-pattern">~|</td><td>Flush space</td><td></td></tr>
+        <tr><td class="col-pattern">~S</td><td>Non-breaking space</td><td></td></tr>
+        <tr><td class="col-pattern">~s</td><td>Non-breaking space (fixed)</td><td></td></tr>
+        <tr><td class="col-pattern">~h</td><td>Discretionary hyphen</td><td></td></tr>
+        <tr><td class="col-pattern">~j</td><td>Non-breaking hyphen</td><td></td></tr>
+        <tr><td class="col-pattern">~k</td><td>Column break</td><td></td></tr>
+        <tr><td class="col-pattern">~R</td><td>Frame break</td><td></td></tr>
+        <tr><td class="col-pattern">~P</td><td>Page break</td><td></td></tr>
+        <tr><td class="col-pattern">~M</td><td>Odd page break</td><td></td></tr>
+        <tr><td class="col-pattern">~L</td><td>Even page break</td><td></td></tr>
+        <tr><td class="col-pattern">~n</td><td>End nested style here</td><td></td></tr>
+        <tr><td class="col-pattern">~F</td><td>Footnote reference</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Special Characters in GREP Replace</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Inserts</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-pattern">\r</td><td>Paragraph break (in Replace)</td></tr>
+        <tr><td class="col-pattern">\n</td><td>Forced line break (in Replace)</td></tr>
+        <tr><td class="col-pattern">\t</td><td>Tab character</td></tr>
+        <tr><td class="col-pattern">~m</td><td>Em dash —</td></tr>
+        <tr><td class="col-pattern">~=</td><td>En dash –</td></tr>
+        <tr><td class="col-pattern">~S</td><td>Non-breaking space</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SECTION 10: GREP STYLES ===== -->
+<section class="section" id="styles">
+  <span class="section-number">Chapter 10</span>
+  <h2>GREP Styles in Paragraph Styles</h2>
+  <p class="lead">GREP Styles are one of InDesign's most powerful automation features. They allow you to automatically apply a Character Style to any text that matches a GREP pattern — dynamically, without running Find/Change.</p>
+
+  <h3>How to Set Up a GREP Style</h3>
+  <p>Go to your Paragraph Style options, click the <strong>GREP Style</strong> panel, then click <strong>New GREP Style</strong>. You'll assign a Character Style and a GREP expression. Every match in any paragraph using this style will automatically receive the formatting.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🔢</div>
+      <h4>Auto-Format Numbers</h4>
+      <p>Apply a tabular-figures character style to all numbers: <code>\d+</code></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔗</div>
+      <h4>Style URLs</h4>
+      <p>Highlight web links automatically: <code>https?://\S+</code></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📧</div>
+      <h4>Style Emails</h4>
+      <p>Catch email addresses: <code>\w+@[\w.]+\.\w+</code></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🅰️</div>
+      <h4>Drop Cap Fix</h4>
+      <p>Target first letter: <code>^.</code> or <code>^\p{L}</code></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📖</div>
+      <h4>Style English in Hebrew</h4>
+      <p>Auto-apply Latin font: <code>[A-Za-z][A-Za-z\d\s,.'-]*</code></p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔠</div>
+      <h4>Small Caps for Acronyms</h4>
+      <p>Find uppercase sequences: <code>\b[A-Z]{2,}\b</code></p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">GREP Style — Practical Hebrew Example</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// GREP Style: Apply "English Font" character style</span>
+<span class="cm">// to all Latin text within Hebrew paragraphs</span>
+
+<span class="k">Apply Style:</span>  <span class="sp">English-Text</span>  <span class="cm">(Character Style)</span>
+<span class="k">To Text:</span>     <span class="s">[A-Za-z][A-Za-z0-9\s,.;:!?'"-]*[A-Za-z0-9.!?]|[A-Za-z]</span>
+
+<span class="cm">// This ensures English text gets a Latin font (e.g., Adobe Garamond)</span>
+<span class="cm">// while Hebrew text stays in the Hebrew font (e.g., Frank Ruehl)</span>
+
+<span class="cm">// ─── Another useful GREP Style ───</span>
+
+<span class="cm">// GREP Style: Apply "Nikud-Style" character style</span>
+<span class="cm">// to adjust tracking/position of nikud marks</span>
+
+<span class="k">Apply Style:</span>  <span class="sp">Nikud-Adjusted</span>  <span class="cm">(Character Style)</span>
+<span class="k">To Text:</span>     <span class="s">[\x{05B0}-\x{05BD}\x{05BF}\x{05C1}\x{05C2}]</span></pre></div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-label">Performance Note</div>
+    GREP Styles run dynamically on every text reflow. Complex expressions or too many GREP Styles per paragraph style can slow down InDesign significantly, especially in long documents. Keep your expressions as simple and specific as possible.
+  </div>
+</section>
+
+<!-- ===== SECTION 11: RECIPES ===== -->
+<section class="section" id="recipes">
+  <span class="section-number">Chapter 11</span>
+  <h2>Ready-Made GREP Recipes</h2>
+  <p class="lead">Copy-paste these battle-tested patterns directly into your InDesign Find/Change or GREP Styles. Each recipe solves a real-world typesetting problem.</p>
+
+  <h3>Typography & Cleanup</h3>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Multiple Spaces to Single Space</span>
+    </div>
+    <div class="code-body"><pre><span class="k">Find:</span>    <span class="s"> {2,}</span>
+<span class="k">Replace:</span> <span class="r"> </span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Multiple Returns to Single Return</span>
+    </div>
+    <div class="code-body"><pre><span class="k">Find:</span>    <span class="s">\r{2,}</span>
+<span class="k">Replace:</span> <span class="r">\r</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Straight Quotes to Typographer's Quotes</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Opening double quote (after space or start of paragraph)</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=\s|^)"</span>
+<span class="k">Replace:</span> <span class="r">\x{201C}</span>  <span class="cm">// " left double quote</span>
+
+<span class="cm">// Closing double quote</span>
+<span class="k">Find:</span>    <span class="s">"</span>
+<span class="k">Replace:</span> <span class="r">\x{201D}</span>  <span class="cm">// " right double quote</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Add Thin Space Before Punctuation (French Style)</span>
+    </div>
+    <div class="code-body"><pre><span class="k">Find:</span>    <span class="s">(?&lt;=\S)([;:!?])</span>
+<span class="k">Replace:</span> <span class="r">~%$1</span>  <span class="cm">// ~% = thin space</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Prevent Orphan Words (No-Break Last Two Words)</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find the last two words of a paragraph</span>
+<span class="k">Find:</span>    <span class="s">\s(\S+)\s(\S+)\s*$</span>
+<span class="k">Replace:</span> <span class="r">~S$1~S$2</span>  <span class="cm">// ~S = non-breaking space</span></pre></div>
+  </div>
+
+  <div class="sep"><span>✦</span></div>
+
+  <h3>Hebrew-Specific Recipes</h3>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Fix Wrong Geresh/Gershayim Marks</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Replace ASCII apostrophe with Hebrew Geresh after Hebrew letter</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\x{05D0}-\x{05EA}])'(?=\s|$|[^A-Za-z])</span>
+<span class="k">Replace:</span> <span class="r">\x{05F3}</span>
+
+<span class="cm">// Replace ASCII double-quote with Gershayim between Hebrew letters</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\x{05D0}-\x{05EA}])"(?=[\x{05D0}-\x{05EA}])</span>
+<span class="k">Replace:</span> <span class="r">\x{05F4}</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Clean Hebrew Maqaf Spacing</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Remove spaces around Hebrew Maqaf (should have no spaces)</span>
+<span class="k">Find:</span>    <span class="s">\s*\x{05BE}\s*</span>
+<span class="k">Replace:</span> <span class="r">\x{05BE}</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Replace Regular Hyphen with Maqaf in Hebrew Context</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// When a regular hyphen sits between Hebrew words, replace with maqaf</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=[\x{05D0}-\x{05EA}])-(?=[\x{05D0}-\x{05EA}])</span>
+<span class="k">Replace:</span> <span class="r">\x{05BE}</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Find Pasuk References (Chapter:Verse)</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Match Hebrew scripture references like פרק א׳ פסוק ב׳</span>
+<span class="cm">// or shorthand like א:ב or א,ב</span>
+<span class="k">Find:</span>    <span class="s">[\x{05D0}-\x{05EA}\x{05F3}]+\s*[,:]\s*[\x{05D0}-\x{05EA}\x{05F3}]+</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — GREP Style for Hebrew Parenthetical English</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// In a Hebrew paragraph style, auto-format English text</span>
+<span class="cm">// in parentheses with a Latin character style</span>
+
+<span class="k">Apply Style:</span>  <span class="sp">English-Parenthetical</span>
+<span class="k">To Text:</span>     <span class="s">(?&lt;=\()[A-Za-z][A-Za-z0-9\s,.'"-]*(?=\))</span></pre></div>
+  </div>
+
+  <div class="sep"><span>✦</span></div>
+
+  <h3>Numbers & Data</h3>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Add Thousands Separator to Numbers</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Add commas: 1234567 → 1,234,567</span>
+<span class="k">Find:</span>    <span class="s">(?&lt;=\d)(?=(\d{3})+(?!\d))</span>
+<span class="k">Replace:</span> <span class="r">,</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Format Phone Numbers</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Israeli phone: 0521234567 → 052-123-4567</span>
+<span class="k">Find:</span>    <span class="s">(0\d{2})(\d{3})(\d{4})</span>
+<span class="k">Replace:</span> <span class="r">$1-$2-$3</span></pre></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Recipe — Match Price with ₪ Symbol</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Find prices: ₪50, ₪1,200.50, etc.</span>
+<span class="k">Find:</span>    <span class="s">₪\s?\d{1,3}(,\d{3})*(\.\d{2})?</span></pre></div>
+  </div>
+
+  <div class="sep"><span>✦</span></div>
+
+  <h3>Quick Reference Card</h3>
+  <div class="callout callout-info">
+    <div class="callout-label">Cheat Sheet</div>
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 2;">
+      <code>.</code> any char &nbsp;&nbsp;
+      <code>\d</code> digit &nbsp;&nbsp;
+      <code>\w</code> word char &nbsp;&nbsp;
+      <code>\s</code> whitespace &nbsp;&nbsp;
+      <code>\b</code> word boundary<br>
+      <code>+</code> 1+ &nbsp;&nbsp;
+      <code>*</code> 0+ &nbsp;&nbsp;
+      <code>?</code> optional &nbsp;&nbsp;
+      <code>{n}</code> exactly n &nbsp;&nbsp;
+      <code>{n,m}</code> n to m &nbsp;&nbsp;
+      <code>+?</code> lazy<br>
+      <code>()</code> capture → <code>$1</code> &nbsp;&nbsp;
+      <code>(?:)</code> non-capture &nbsp;&nbsp;
+      <code>|</code> OR<br>
+      <code>(?=)</code> lookahead &nbsp;&nbsp;
+      <code>(?&lt;=)</code> lookbehind &nbsp;&nbsp;
+      <code>(?!)</code> neg lookahead &nbsp;&nbsp;
+      <code>(?&lt;!)</code> neg lookbehind<br>
+      <code>\p{Hebrew}</code> Hebrew chars &nbsp;&nbsp;
+      <code>\x{05D0}</code> Unicode hex &nbsp;&nbsp;
+      <code>~S</code> non-break space
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>GREP for InDesign — Professional Reference Guide</p>
+  <p style="margin-top: 6px; font-size: 0.8rem;">Designed for typographers, designers & prepress professionals</p>
+</footer>
+
+</body>
+</html>
